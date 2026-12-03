@@ -61,7 +61,7 @@ def main():
     args = ap.parse_args()
     torch.backends.cudnn.benchmark = False
     C, dname = CFG[args.dataset], args.dataset
-    if args.main and args.conditions in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2", "xswap", "adapt"):
+    if args.main and args.conditions in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2", "xswap"):
         raise SystemExit(f"--main is not supported with --conditions {args.conditions}")
     mods, E = FUSED[C["model"]], EXPERTS[args.dataset]
     folds = list(range(C["n_folds"])) if args.folds == "all" else [int(f) for f in args.folds.split(",")]
