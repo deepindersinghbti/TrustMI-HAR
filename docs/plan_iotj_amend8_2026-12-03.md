@@ -62,3 +62,14 @@ A prediction that fails is reported as failed.
 - Paper: a deployment-cost table and the system figure (device -> gateway -> cloud, where each threat enters and where
   each component can run). "Drop" is described as graceful degradation: the system keeps answering with the
   remaining sensors.
+
+## 6. Correction found in the code before any measurement (3 Dec, 18:40)
+- MMAct films each clip from up to 4 cameras, and the clip's video feature is the MEAN over its available views
+  (scripts/extract_video_features_v2.py, run_mmact; the per-clip view count is stored as n_views in
+  data/features/mmact_video_r2plus1d18_v2.npz). So on MMAct the video network runs once per view: its per-clip cost
+  is the one-view time x the mean number of views (read from that file). UTD-MHAD has one view per clip.
+- FLOP convention: torch.utils.flop_counter counts 2 FLOPs per multiply-add, while torchvision's listed "_ops" for
+  these weights is a multiply-add count. Check 2 therefore compares GFLOPs / 2 with "_ops"; both GFLOPs and GMACs are
+  written to iotj_cost.csv.
+- Timing runs in float32 with TRUSTMI_AUTOCAST=0 (the scoring scripts' default on the CPU is bfloat16 autocast);
+  check 1's 99% agreement rule covers the difference.
