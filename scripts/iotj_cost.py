@@ -8,11 +8,14 @@ Components (fold 0, seed 0 checkpoints; float32; batch 1; no gradients):
   arith        REV3 signals + logistic + conformal p-value + martingale step + pair naming (numpy)
   tmc, ecml    the literature baselines
 Each component is timed in its own fresh Python process (--child) with 1 thread and with all threads: 50 warm-up +
-1,000 timed calls (video 5 + 100), cycling through 64 fold-0 test clips; the child also reports the growth of its
-peak resident memory over its state after imports and inputs.
+1,000 timed calls (video 5 + 100), cycling through 64 fold-0 test clips. Memory: after imports and inputs the child
+resets its peak resident memory (Linux /proc/self/clear_refs, 5) and reports the growth of the peak (peak_mb) and of
+the resident memory left after the run (rss_mb). (The quick run of 3 Dec showed that the lifetime peak, ru_maxrss,
+was set by the imports and hid small models; check 3 now guards against that.)
 CHECKS (stop on failure): 1 strict checkpoint loads; float32 CPU answers agree with preds_test.parquet on >= 99% of
 fold-0 test clips; MI matcher's pointwise MI on fold-0 seed-0 clean test clips has Spearman >= 0.99 with the stored
-file; 2 GFLOPs / 2 of R(2+1)D-18 at 16 x 112 x 112 within 5% of torchvision's listed "_ops" (multiply-adds).
+file; 2 GFLOPs / 2 of R(2+1)D-18 at 16 x 112 x 112 within 5% of torchvision's listed "_ops" (multiply-adds);
+3 every component's peak memory growth is at least half of its weight size (the measurement works).
 Outputs: results/certificate/iotj_cost[_<tag>].csv, iotj_cost_env[_<tag>].json. Grades K1-K3.
   TRUSTMI_DEVICE=cpu python scripts/iotj_cost.py --quick --tag quick     smoke run (code check)
   TRUSTMI_DEVICE=cpu python scripts/iotj_cost.py                         full run (machine otherwise idle)
@@ -20,7 +23,7 @@ Outputs: results/certificate/iotj_cost[_<tag>].csv, iotj_cost_env[_<tag>].json. 
 import os
 os.environ["TRUSTMI_DEVICE"] = "cpu"                  # the CPU, in float32, whatever the caller set
 os.environ["TRUSTMI_AUTOCAST"] = "0"
-import argparse, json, platform, resource, subprocess, sys, tempfile, time
+import argparse, json, platform, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -173,6 +176,23 @@ def components(ds):
 
 
 # ---------------------------------------------------------------- child process: time one component
+def _status_kb(key):
+    for line in open("/proc/self/status"):
+        if line.startswith(key + ":"):
+            return int(line.split()[1])
+    return None
+
+
+def _reset_peak():
+    """Reset this process's peak resident memory (VmHWM) to its current value (Linux: clear_refs 5)."""
+    try:
+        with open("/proc/self/clear_refs", "w") as fh:
+            fh.write("5")
+        return True
+    except OSError:
+        return False
+
+
 def child(spec):
     torch.set_grad_enabled(False)
     if spec["threads"] > 0:
@@ -182,7 +202,10 @@ def child(spec):
                  "torchvision.models.video"):
         importlib.import_module(name)
     inp = torch.load(spec["inputs"], weights_only=False)
-    base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    import gc
+    gc.collect()
+    reset_ok = _reset_peak()
+    base = _status_kb("VmRSS")
     call, n_params = build(spec["comp"], spec["ds"], inp)
     with torch.inference_mode():
         for i in range(spec["warmup"]):
@@ -192,10 +215,11 @@ def child(spec):
             t = time.perf_counter()
             call(i % K_CLIPS)
             ts.append(time.perf_counter() - t)
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    peak, rss = _status_kb("VmHWM"), _status_kb("VmRSS")
     ts = np.array(ts) * 1000
     print("RESULT " + json.dumps(dict(median_ms=float(np.median(ts)), p90_ms=float(np.percentile(ts, 90)),
-                                      peak_mb=(peak - base) / 1024, threads_used=torch.get_num_threads(),
+                                      peak_mb=(peak - base) / 1024 if reset_ok else float("nan"),
+                                      rss_mb=(rss - base) / 1024, threads_used=torch.get_num_threads(),
                                       n_params=int(n_params), calls=spec["calls"])))
 
 
@@ -367,10 +391,16 @@ def main():
         for comp in components(ds):
             for th, label in ((1, "1"), (0, "all")):
                 r = time_component(ds, comp, th, f, args.quick)
+                wmb = r["n_params"] * 4 / 2 ** 20
+                if not np.isfinite(r["peak_mb"]) or (wmb >= 1 and r["peak_mb"] < 0.5 * wmb):     # check 3
+                    raise SystemExit(f"check 3: {ds} {comp}: peak memory growth {r['peak_mb']:.1f} MB is below half "
+                                     f"of its {wmb:.1f} MB of weights; the memory measurement is not working: "
+                                     "stop and paste this")
                 rows.append(dict(dataset=ds, component=comp, threads=label, threads_used=r["threads_used"],
                                  params=r["n_params"], weight_mb=r["n_params"] * 4 / 2 ** 20,
                                  gflops=flops.get(comp, np.nan), gmacs=flops.get(comp, np.nan) / 2,
-                                 median_ms=r["median_ms"], p90_ms=r["p90_ms"], peak_mb=r["peak_mb"], calls=r["calls"],
+                                 median_ms=r["median_ms"], p90_ms=r["p90_ms"], peak_mb=r["peak_mb"], rss_mb=r["rss_mb"],
+                                 calls=r["calls"],
                                  note=f"one view; {views:.2f} views per clip" if comp == "video" else ""))
                 print(f"  {DATASETS[ds]:12s} {comp:16s} threads {label:3s}: median {r['median_ms']:9.2f} ms  "
                       f"p90 {r['p90_ms']:9.2f} ms  peak +{r['peak_mb']:7.1f} MB  ({time.time() - t0:.0f} s)", flush=True)
