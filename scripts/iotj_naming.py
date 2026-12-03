@@ -36,6 +36,7 @@ from cert_score import fit_logreg, unit
 DATASETS = {"d1v2": "UTD-MHAD", "d2v": "MMAct", "d3": "WearGait-PD"}
 ALPHAS = (0.05, 0.10, 0.20)
 BENCHES = ["xswap", "faults", "faults2"]
+RULE = "holm"          # --rule unadjusted: amendment 4 (post hoc), each pair tested on its own at level alpha
 KEYS = MS.KEYS
 
 
@@ -97,6 +98,11 @@ def holm(P, alpha):
     return R
 
 
+def reject(P, alpha):
+    """Pair rejections under the chosen rule: Holm (planned, amendment 3) or unadjusted (post hoc, amendment 4)."""
+    return holm(P, alpha) if RULE == "holm" else P <= alpha
+
+
 def name_from(R, prs, sensors):
     """Name m when both pairs containing m are rejected and the other pair is not; else ''."""
     out = np.full(len(R), "", dtype=object)
@@ -123,7 +129,7 @@ def records(rows, P_by_calib, prs, sensors, base, out):
         if not ok.any():
             continue
         for a in ALPHAS:
-            R = holm(P[ok], a)
+            R = reject(P[ok], a)
             named = name_from(R, prs, sensors)
             att = attacked[ok]
             r = dict(base, calib=calib, alpha=a, n=int(ok.sum()), any_rejected=float(R.any(1).mean()),
@@ -174,7 +180,7 @@ def run_dataset(ds, folds):
             rows = te[k.to_numpy()]
             n3 += score_rows(rows, sc, cal, prs, sensors, dict(dataset=ds, unit=u, fold=fold, bench="lies", group=grp),
                              recs, check=(grp == "s_swap"))
-    print(f"check 3 ({DATASETS[ds]}): Holm + naming equal the direct rule on {n3} rows")
+    print(f"check 3 ({DATASETS[ds]}): {RULE} rejections + naming equal the direct rule on {n3} rows")
     print(f"scored: {DATASETS[ds]} lies")
 
     clean_ref = lie[(lie.part == "test") & (lie.condition == "clean")]
@@ -210,7 +216,7 @@ def score_rows(rows, sc, cal, prs, sensors, base, recs, check=False):
     records(rows, {"val": (Pv, np.ones(len(rows), bool)), "enroll": (Pe, out_enroll)}, prs, sensors, base, recs)
     n = 0
     if check:                                                                  # check 3 on a sample of rows
-        R = holm(Pv, 0.10)
+        R = reject(Pv, 0.10)
         named = name_from(R, prs, sensors)
         idx = np.random.default_rng(0).choice(len(rows), min(500, len(rows)), replace=False)
         for i in idx:
@@ -225,7 +231,7 @@ def report(R):
     for ds in R.dataset.unique():
         s = pd.read_csv(RES / f"mi_{ds}_per_subject.csv").query("revision == 1")
         stored[ds] = s[s.system == MS.MAIN].naming.mean()
-    print("\n=== B.2 naming with Holm over sensor pairs (mean over units)")
+    print(f"\n=== B.2 naming, {RULE} pair tests (mean over units)")
     for ds in R.dataset.unique():
         print(f"\n{DATASETS[ds]}   (REV3 forced naming on lies, stored: {100 * stored[ds]:.1f}%)")
         for calib in ("val", "enroll"):
@@ -269,20 +275,50 @@ def predictions(R, stored):
           + f"  -> {'HELD' if (h4 >= 0.5).sum() >= 2 else 'FAILED'}")
 
 
+def predictions_unadjusted(R):
+    print("\n=== Predictions (amendment 4, POST HOC: U1, U2)")
+    L = R[(R.bench == "lies") & (R.group == "s_swap") & (R.calib == "enroll")]
+    C = R[(R.bench == "lies") & (R.group == "clean") & (R.calib == "enroll")]
+    H = pd.read_csv(RES / "iotj_naming_rates.csv")
+    H = H[(H.bench == "lies") & (H.group == "s_swap") & (H.calib == "enroll")]
+    u1, u2, c1, c2 = True, True, [], []
+    for d in L.dataset.unique():
+        for a in ALPHAS:
+            w = L[(L.dataset == d) & (L.alpha == a)].wrong.mean()
+            f = C[(C.dataset == d) & (C.alpha == a)].any_named.mean()
+            r = L[(L.dataset == d) & (L.alpha == a)].right.mean()
+            h = H[(H.dataset == d) & (H.alpha == a)].right.mean()
+            u1 &= (w <= a + 0.01) and (f <= a + 0.01)
+            u2 &= r >= h
+            c1.append(f"{DATASETS[d]} a={a:.2f}: blame {100 * w:.1f} clean {100 * f:.1f}")
+            c2.append(f"{DATASETS[d]} a={a:.2f}: {100 * r:.1f} vs Holm {100 * h:.1f}")
+    print("  U1 enroll, blame and clean naming <= alpha + 1 point: " + "; ".join(c1) + f"  -> {'HELD' if u1 else 'FAILED'}")
+    print("  U2 enroll, named right >= Holm: " + "; ".join(c2) + f"  -> {'HELD' if u2 else 'FAILED'}")
+
+
 def main():
+    global RULE
     ap = argparse.ArgumentParser()
+    ap.add_argument("--rule", choices=("holm", "unadjusted"), default="holm",
+                    help="unadjusted = amendment 4, POST HOC (docs/plan_iotj_amend4_2026-12-03.md)")
     ap.add_argument("--datasets", default="d1v2,d2v,d3")
     ap.add_argument("--folds", default=None)
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
     folds = None if args.folds is None else [int(f) for f in args.folds.split(",")]
+    RULE = args.rule
+    if RULE != "holm":
+        print("RULE: unadjusted pair tests (amendment 4, POST HOC; the Holm rule stays the primary B.2 result)")
     pd.set_option("display.width", 220)
     R = pd.concat([run_dataset(ds, folds) for ds in args.datasets.split(",")], ignore_index=True)
     if folds is not None or args.tag:
         print("\nCODE CHECK (subset of folds): not the paper's numbers")
     stored = report(R)
-    predictions(R, stored)
-    suf = f"_{args.tag}" if args.tag else ""
+    if RULE == "holm":
+        predictions(R, stored)
+    else:
+        predictions_unadjusted(R)
+    suf = ("" if RULE == "holm" else "_unadj") + (f"_{args.tag}" if args.tag else "")
     R.to_csv(RES / f"iotj_naming_rates{suf}.csv", index=False)
     print(f"\nsaved: results/certificate/iotj_naming_rates{suf}.csv")
 

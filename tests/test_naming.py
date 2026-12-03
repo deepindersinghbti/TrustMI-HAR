@@ -64,3 +64,23 @@ def test_all_null_naming_rate_bounded():
     for alpha in (0.05, 0.10, 0.20):
         named = NM.name_from(NM.holm(P, alpha), PRS, SENS)
         assert np.mean(named != "") <= alpha
+
+
+def test_unadjusted_rule_blame_and_clean_bounded():
+    """Amendment 4 (post hoc): each pair at level alpha. Honest blame and clean naming stay <= alpha."""
+    r = np.random.default_rng(3)
+    n = 200_000
+    old = NM.RULE
+    NM.RULE = "unadjusted"
+    try:
+        for alpha in (0.05, 0.10, 0.20):
+            for strength in (0.0, 0.5, 1.0):
+                sig = r.uniform(size=(n, 2)) ** (1 + 20 * strength)
+                P = np.column_stack([sig[:, 0], sig[:, 1], r.uniform(size=n)])
+                named = NM.name_from(NM.reject(P, alpha), PRS, SENS)
+                assert np.mean((named == "b") | (named == "c")) <= alpha + 0.003
+            clean = NM.name_from(NM.reject(r.uniform(size=(n, 3)), alpha), PRS, SENS)
+            assert np.mean(clean != "") <= alpha
+            assert np.array_equal(NM.reject(np.array([[0.01, 0.5, alpha]]), alpha), [[True, False, True]])
+    finally:
+        NM.RULE = old
