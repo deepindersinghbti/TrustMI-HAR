@@ -166,7 +166,7 @@ def parts_for(kind):
     """Which parts a condition set runs on: the no-watch and real-dropout benches need no validation part
     (nothing is fitted on them) and add their own extra part; the IMU-off bench runs on the test part only."""
     return {"nowatch": ("test", "nowatch"), "realdrop": ("test", "dropout"),
-            "imuoff": ("test",), "xswap": ("test",)}.get(base_kind(kind), ("val", "test"))
+            "imuoff": ("test",), "xswap": ("test",), "adapt": ("test",)}.get(base_kind(kind), ("val", "test"))
 
 
 def dataset_for(kind, DS, dname, fold, part):
@@ -224,13 +224,15 @@ def conditions_for(kind, dname, ds, tr, fold, attack, phys_sensors, video=True):
         return build_fault2_conditions(dname, ds, tr, fold, video)
     if kind == "xswap":
         return build_xswap_conditions(dname, ds, tr, fold, attack)
+    if kind == "adapt":
+        return build_adapt_conditions(dname, ds, tr, fold, attack)
     raise ValueError(f"unknown condition set {kind!r}")
 
 
 def conditions_suffix(kind, video=True):
     """File-name suffix of a condition set: '' for lies (unchanged names), '_faults' or '_faults-novideo',
     '_nowatch', '_realdrop', '_imuoff'."""
-    if kind in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2", "xswap"):
+    if kind in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2", "xswap", "adapt"):
         return f"_{kind}"
     if kind == "faults2":
         return "_faults2" if video else "_faults2-novideo"
@@ -383,4 +385,23 @@ def build_xswap_conditions(dname, ds, tr, fold, attack):
         for op in XOPS:
             xn, avail, donor_y, _ = xb.apply(op)
             conds[f"{op}:{sen}"] = ({sen: xn}, donor_y, avail, sen)
+    return conds, gidx
+
+
+# ---------------------------------------------------------------- IoTJ (3 Dec): adaptive attacker's candidates
+# docs/plan_iotj_2026-12-03.md, Part A.4. New code only, plus three dispatch lines above; existing sets unchanged.
+def build_adapt_conditions(dname, ds, tr, fold, attack):
+    """The adaptive-attacker bench for one fold (test part only), in the same format as build_conditions:
+      clean                  the test people's clips, unchanged (checked against the stored run)
+      adapt:<sensor>:c<j>    that sensor replaced by candidate j (j = 0 .. K-1) of the clip's library
+                             (trustmi.adaptive): same person, same group, DIFFERENT activity; c0 = the stored s_swap
+    donor_y is the candidate's label; `attacked` is the sensor. Deterministic."""
+    from trustmi.adaptive import candidate_inputs
+    N = len(ds.y)
+    conds, gidx = {"clean": ({}, np.full(N, -1), np.ones(N, bool), "")}, None
+    for sen in attack:
+        bank = OperatorBank(dname, sen, ds, tr, fold)
+        gidx = bank.gidx
+        for c, (xn, avail, donor_y) in enumerate(candidate_inputs(bank)):
+            conds[f"adapt:{sen}:c{c}"] = ({sen: xn}, donor_y, avail, sen)
     return conds, gidx
