@@ -1,6 +1,6 @@
 # Plan amendment 9 (3 Dec 2026, 22:15): two more literature baselines, QMF and PDF (additions item 9)
 
-DRAFT for approval. Written before any code or result for these two methods. No stored result changes; every existing
+Approved 3 Dec, 22:00 (defaults in section 2 accepted). Written before any result for these two methods. No stored result changes; every existing
 model, bench and score stays as it is. QMF and PDF are added beside TMC and ECML and face exactly the same clips.
 
 ## 0. Why
@@ -38,8 +38,13 @@ model, bench and score stays as it is. QMF and PDF are added beside TMC and ECML
 
 ## 2. Deviations, fixed now
 - D1. QMF's History normalisation divides by (max - min), which is 0 before any loss is stored (the very first batch)
-  and gives NaN. We set the normalised value to 0 in that case. Equal to the official code whenever max > min.
-- D2. bfloat16 autocast in training as for every other model; History, ranks and PDF's weights computed in float32.
+  and gives NaN. We set the normalised value to 0 in that case. The equivalence check confirms that the official loss
+  there is NaN with a zero gradient and ours is 0 with the same zero gradient: only the logged loss differs.
+  Equal to the official code whenever max > min.
+- D2. bfloat16 autocast in training as for every other model; History, ranks, PDF's confidence predictor and weights
+  computed in float32. PDF's log is taken of max(p, 1e-12) so that p = 0 cannot give NaN (equal for p >= 1e-12).
+- PDF chooses the epoch with the uncalibrated weights and stores calibrated test-time answers, as the official
+  train_pdf.py / test_pdf.py do (train.py switches model.calibrate off during training, on before storing).
 - D3. Our training protocol (AdamW, lr 3e-4, wd 0.05, cosine, 60 epochs, patience 15, validation macro-F1).
   Fairness check exactly as done for TMC / ECML (run_evidential_paper_d1.sh): the papers' learning rate and weight
   decay, our epoch budget and early stopping, on UTD-MHAD, 8 folds x 3 seeds:
@@ -59,6 +64,7 @@ model, bench and score stays as it is. QMF and PDF are added beside TMC and ECML
   QMF fusion, energy confidence, History and rank loss equal the official functions (two sensors, batches after the
   first); PDF train and test weights and fused logits equal the official forward (two sensors); with three sensors,
   Holo-Confidence and k_m equal a hand computation of Eqs. 5, 26, 27. Tolerance 1e-6.
+- `scripts/check_unchanged_amend9.sh`: check 3 (section 5).
 - `scripts/run_iotj_queue_d.sh`: training queue (section 4). Same style as the other queues: refuses to start with
   uncommitted changes, skips finished runs, logs to logs/iotj_queue_d.log, failures to runs/failures.txt.
 - Tomorrow, after training: `scripts/cert_dynfusion.py` (like cert_evidential.py: same folds, parts, seeds and
@@ -76,8 +82,9 @@ Total about 9-10 h: one night. Order D1, D3, D2. A smoke run first (fold 0, seed
 1. Equivalence script passes (section 3).
 2. `train.py --smoke` (overfit 8 clips, 300 steps) for qmf, pdf, qmf_s3, pdf_s3, qmf_w, pdf_w: loss falls and the fused
    answer is right on at least 7 of 8 clips.
-3. Existing models untouched: retrain b4 and tmc on UTD-MHAD fold 0 seed 0 into a temporary copy and compare the
-   predictions with the stored ones (bit-identical, as in the earlier unchanged checks).
+3. Existing models untouched (scripts/check_unchanged_amend9.sh): b4 and tmc on UTD-MHAD fold 0 seed 0 trained in two
+   temporary clones, one at the commit before this code and one at the commit with it; val and test predictions
+   (answers, confidences, logits) bit-identical.
 4. Every run's config.json has git_dirty = false.
 5. Clean accuracy sanity: QMF and PDF test accuracy on fold 0 is not below the worst single-sensor witness of that
    fold (otherwise something is wrong with the fusion, not a result).

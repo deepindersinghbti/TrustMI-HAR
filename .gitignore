@@ -18,3 +18,6 @@ data/features/mmact_v2_faults_shards/
 data/features/*_faults.json
 data/processed/weargait_*.parquet
 data/processed/weargait_v1.json
+# derived data of addition 1 (faults2), rebuilt by scripts/extract_video_faults2.py (3 Dec)
+data/features/mmact_v2_faults2_shards/
+data/features/*_faults2.json
