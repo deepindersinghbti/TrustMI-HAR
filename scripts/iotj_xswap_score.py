@@ -92,8 +92,8 @@ def vs_clean(d, score, prefix):
     (Fixed 3 Dec after the smoke run, before any full-run result: an unpaired version compared the available
     swaps with ALL clean clips and gave MMAct an AUROC below 0.5 by selection alone.)"""
     sw = d.condition.str.startswith(prefix + ":").to_numpy()
-    keys = pd.MultiIndex.from_arrays([d.seed.to_numpy()[sw], d.clip.to_numpy()[sw]])
-    cl = (d.condition == "clean").to_numpy() & pd.MultiIndex.from_arrays([d.seed, d.clip]).isin(keys)
+    keys = pd.MultiIndex.from_arrays([d["seed"].to_numpy()[sw], d["clip"].to_numpy()[sw]])
+    cl = (d.condition == "clean").to_numpy() & pd.MultiIndex.from_arrays([d["seed"].to_numpy(), d["clip"].to_numpy()]).isin(keys)
     k = cl | sw
     return auroc(np.asarray(score)[k], sw[k])
 
