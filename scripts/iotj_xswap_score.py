@@ -86,10 +86,16 @@ def changed_wrong(te, cond_prefix):
     return r, (r.pred != r.pred_clean).to_numpy(), (r.pred != r.y).to_numpy()
 
 
-def vs_clean(te, score, prefix):
-    k = (te.condition == "clean").to_numpy() | te.condition.str.startswith(prefix + ":").to_numpy()
-    lab = te.condition.str.startswith(prefix + ":").to_numpy()[k]
-    return auroc(np.asarray(score)[k], lab)
+def vs_clean(d, score, prefix):
+    """AUROC of the swapped rows vs the clean versions of THE SAME clips (same seed and clip id). Paired, so a clip
+    that found no donor (e.g. a scene the donor person never recorded) is left out of both groups, not only one.
+    (Fixed 3 Dec after the smoke run, before any full-run result: an unpaired version compared the available
+    swaps with ALL clean clips and gave MMAct an AUROC below 0.5 by selection alone.)"""
+    sw = d.condition.str.startswith(prefix + ":").to_numpy()
+    keys = pd.MultiIndex.from_arrays([d.seed.to_numpy()[sw], d.clip.to_numpy()[sw]])
+    cl = (d.condition == "clean").to_numpy() & pd.MultiIndex.from_arrays([d.seed, d.clip]).isin(keys)
+    k = cl | sw
+    return auroc(np.asarray(score)[k], sw[k])
 
 
 def score_dataset(ds, tag):
