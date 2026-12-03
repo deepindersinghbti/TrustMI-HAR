@@ -166,7 +166,7 @@ def parts_for(kind):
     """Which parts a condition set runs on: the no-watch and real-dropout benches need no validation part
     (nothing is fitted on them) and add their own extra part; the IMU-off bench runs on the test part only."""
     return {"nowatch": ("test", "nowatch"), "realdrop": ("test", "dropout"),
-            "imuoff": ("test",)}.get(base_kind(kind), ("val", "test"))
+            "imuoff": ("test",), "xswap": ("test",)}.get(base_kind(kind), ("val", "test"))
 
 
 def dataset_for(kind, DS, dname, fold, part):
@@ -222,13 +222,15 @@ def conditions_for(kind, dname, ds, tr, fold, attack, phys_sensors, video=True):
         return build_imuoff2_conditions(dname, ds, tr, fold)
     if kind == "faults2":
         return build_fault2_conditions(dname, ds, tr, fold, video)
+    if kind == "xswap":
+        return build_xswap_conditions(dname, ds, tr, fold, attack)
     raise ValueError(f"unknown condition set {kind!r}")
 
 
 def conditions_suffix(kind, video=True):
     """File-name suffix of a condition set: '' for lies (unchanged names), '_faults' or '_faults-novideo',
     '_nowatch', '_realdrop', '_imuoff'."""
-    if kind in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2"):
+    if kind in ("nowatch", "realdrop", "imuoff", "nowatch2", "imuoff2", "xswap"):
         return f"_{kind}"
     if kind == "faults2":
         return "_faults2" if video else "_faults2-novideo"
@@ -355,4 +357,30 @@ def build_fault2_conditions(dname, ds, tr, fold, video=True):
             for lv in LEVELS:
                 xn, avail, _ = bank.apply_fault(fault, lv)
                 conds[condition_name(fault, lv, s)] = ({s: xn}, np.full(N, -1), avail, s)
+    return conds, gidx
+
+
+# ---------------------------------------------------------------- IoTJ (3 Dec): cross-person substitution
+# docs/plan_iotj_2026-12-03.md, Part A.3. New code only, plus three dispatch lines above (parts_for,
+# conditions_for, conditions_suffix); every existing condition set is built exactly as before.
+def build_xswap_conditions(dname, ds, tr, fold, attack):
+    """The cross-person bench for one fold (test part only), in the same format as build_conditions:
+      clean                  the test people's clips, unchanged (checked against the stored run)
+      x_swap:<sensor>        that sensor replaced by ANOTHER person's DIFFERENT activity (trustmi.xswap)
+      x_swap_same:<sensor>   replaced by ANOTHER person's SAME activity
+    Donors: the fold's validation person (UTD-MHAD, MMAct) or another test person of the fold (WearGait-PD).
+    donor_y is the donor clip's label; `attacked` is the sensor. Deterministic."""
+    from eval_operators import dataset_cls
+    from trustmi.xswap import CrossPersonBank, XOPS, donor_part
+    N = len(ds.y)
+    dds = ds if donor_part(dname) == "test" else dataset_cls(dname)(fold, donor_part(dname))
+    conds, gidx = {"clean": ({}, np.full(N, -1), np.ones(N, bool), "")}, None
+    for sen in attack:
+        tb = OperatorBank(dname, sen, ds, tr, fold)
+        db = tb if dds is ds else OperatorBank(dname, sen, dds, tr, fold)
+        gidx = tb.gidx
+        xb = CrossPersonBank(tb, db)
+        for op in XOPS:
+            xn, avail, donor_y, _ = xb.apply(op)
+            conds[f"{op}:{sen}"] = ({sen: xn}, donor_y, avail, sen)
     return conds, gidx
