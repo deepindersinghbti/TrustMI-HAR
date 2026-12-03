@@ -13,6 +13,7 @@ from trustmi.data.mmact import MMAct
 from trustmi.data.weargait import WearGait
 from trustmi.models.fusion import FusionTransformer
 from trustmi.models.evidential import EvidentialLateFusion
+from trustmi.models.dynfusion import DynamicLateFusion
 from trustmi import sensor_dropout as SD
 
 MODELS = dict(b1_video=["video"], b1_skel=["skel"], b1_imu=["imu"],
@@ -38,8 +39,15 @@ MODELS = dict(b1_video=["video"], b1_skel=["skel"], b1_imu=["imu"],
               b4w=["arms", "trunk", "legs"],
               b4w_noarms=["trunk", "legs"], b4w_notrunk=["arms", "legs"], b4w_nolegs=["arms", "trunk"],
               tmc_w=["arms", "trunk", "legs"], ecml_w=["arms", "trunk", "legs"],
-              b4w_sd50=["arms", "trunk", "legs"])
+              b4w_sd50=["arms", "trunk", "legs"],
+              # IoTJ amendment 9: dynamic-fusion baselines QMF and PDF (src/trustmi/models/dynfusion.py);
+              # _p = papers' learning rate and weight decay (fairness check on UTD-MHAD, as tmc_p / ecml_p)
+              qmf=["video", "skel", "imu"], pdf=["video", "skel", "imu"],
+              qmf_p=["video", "skel", "imu"], pdf_p=["video", "skel", "imu"],
+              qmf_s3=["watch", "phone", "video"], pdf_s3=["watch", "phone", "video"],
+              qmf_w=["arms", "trunk", "legs"], pdf_w=["arms", "trunk", "legs"])
 EVIDENTIAL = ("tmc", "ecml")                # method = model name before any "_s"
+DYNAMIC = ("qmf", "pdf")                    # same naming rule
 DATASETS = dict(d1=dict(cls=UTDMHAD, n_classes=27, data="utd_mhad_v1",
                         video_features="video_r2plus1d18_v1", split="utd_mhad_loso_v1"),
                 d2=dict(cls=MMAct, n_classes=35, data="mmact_sensor_v1",
@@ -143,6 +151,10 @@ def main():
     if method in EVIDENTIAL:                 # per-sensor evidential networks + the paper's fusion and loss
         model = EvidentialLateFusion(mods, method, n_classes=D["n_classes"], d=args.d, layers=args.layers,
                                      anneal_epochs=max(1, round(0.1 * args.epochs))).cuda()
+    elif method in DYNAMIC:                  # per-sensor networks + the paper's dynamic fusion and loss
+        model = DynamicLateFusion(mods, method, n_classes=D["n_classes"], d=args.d, layers=args.layers).cuda()
+        model.set_train_size(len(ytr))       # QMF: History of each training clip's loss
+        Xtr["idx"] = torch.arange(len(ytr), device=ytr.device)   # so each batch knows which clips it holds
     else:
         model = FusionTransformer(mods, n_classes=D["n_classes"], d=args.d, layers=args.layers).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
@@ -151,10 +163,10 @@ def main():
         xb, yb = {k: v[:8] for k, v in Xtr.items()}, ytr[:8]
         model.train()
         for _ in range(300):
-            loss = model.loss(xb, yb, 300) if method in EVIDENTIAL else F.cross_entropy(model(xb), yb)
+            loss = model.loss(xb, yb, 300) if method in EVIDENTIAL + DYNAMIC else F.cross_entropy(model(xb), yb)
             opt.zero_grad(); loss.backward(); opt.step()
         print(f"[smoke] {args.model:9s} loss after 300 steps on 8 samples: {loss.item():.4f}")
-        if method in EVIDENTIAL:
+        if method in EVIDENTIAL + DYNAMIC:
             print(f"[smoke] {args.model:9s} fused answer correct on {(model(xb).argmax(-1) == yb).sum().item()}/8")
         return
 
@@ -178,6 +190,8 @@ def main():
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs)
     gen = torch.Generator().manual_seed(args.seed)
     best_f1, best_state, best_ep, bad, log, t0 = -1.0, None, -1, 0, [], time.time()
+    if method == "pdf":                      # official train_pdf.py chooses the epoch with uncalibrated weights
+        model.calibrate = False
 
     for ep in range(args.epochs):
         model.train()
@@ -186,7 +200,7 @@ def main():
             if sd_rate:                                    # hide one sensor of some clips (training only)
                 xb = xb | {"absent": {m: v.cuda() for m, v in SD.absent_mask(len(yb), mods, sd_rate, sd_gen).items()}}
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                loss = model.loss(xb, yb, ep) if method in EVIDENTIAL else F.cross_entropy(model(xb), yb)
+                loss = model.loss(xb, yb, ep) if method in EVIDENTIAL + DYNAMIC else F.cross_entropy(model(xb), yb)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -204,6 +218,8 @@ def main():
                 break
 
     model.load_state_dict(best_state)
+    if method == "pdf":                      # stored predictions use the calibrated test-time fusion (test_pdf.py)
+        model.calibrate = True
     torch.save(best_state, run / "ckpt_best.pt")
     pd.DataFrame(log).to_csv(run / "log.csv", index=False)
 
