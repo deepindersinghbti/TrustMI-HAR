@@ -1,0 +1,11 @@
+{
+  "cpu": "Intel(R) Core(TM) i9-14900KS",
+  "logical_cpus": 32,
+  "torch": "2.13.0+cu129",
+  "numpy": "2.5.3",
+  "python": "3.12.3",
+  "torch_threads_default": 24,
+  "dtype": "float32",
+  "device": "cpu",
+  "quick": true
+}
