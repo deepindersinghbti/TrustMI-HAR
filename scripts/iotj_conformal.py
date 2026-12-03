@@ -250,6 +250,9 @@ def run_dataset(ds, folds):
         if folds is not None:
             b_ex, b_ev = b_ex[b_ex.fold.isin(folds)], b_ev[b_ev.fold.isin(folds)]
         bt = b_ex[b_ex.part != "val"]
+        if bt.empty:                       # e.g. MMAct no-watch: only folds 1, 9, 10, 12, 15, 19 have such clips
+            print(f"skipped: {DATASETS[ds]} {bench} has no rows in the selected folds")
+            continue
         check_clean(clean_ref[clean_ref.fold.isin(bt.fold.unique())], bt,
                     ["pred", "msp", "exp_js", "s4"] + [f"exp_support_{m}" for m in CP.EXP[ds]], f"{ds} {bench}")
         for m in MS.MAIN_EV[ds]:
