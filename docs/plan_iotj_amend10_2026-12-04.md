@@ -50,6 +50,9 @@ measures and its predictions are fixed here before any of its results.
 - O6. At matched 5% false alarms, adaptive success against REV3 on QMF < against QMF alone, every dataset
   (amendment 2's N1, which failed for TMC; kept for comparability).
 A prediction that fails is reported as failed.
+Clarification (written with the code, before any result): "QMF alone" in O1-O3 is the amendment-9 row, i.e.
+QMF with its own score, naming and drop (revision 1); QMF's plain answers on lie clips (no drop) are printed too.
+Adaptive success for QMF alone is its own attacker's success against its own score (amendment 9).
 
 ## Code and runs
 - scripts/cert_experts_dyn.py (wrapper), scripts/iotj_on_dynfusion_score.py (scorer), scripts/run_iotj_queue_f.sh.
