@@ -1,0 +1,61 @@
+% T15_predictions: Every graded prediction, with its verdict, parsed from the scorers' logs
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: 52 graded lines: 38 held, 14 failed. Failed predictions stay in the paper as failed.
+\begin{tabular}{lllp{0.5\linewidth}ll}
+\toprule
+ID & Source & Post hoc & Prediction and result & Verdict & Log \\
+\midrule
+R1 & plan A.6 & no & same-activity replay AUROC $<$ 0.65 on every dataset: UTD-MHAD 0.501, MMAct 0.518, WearGait-PD 0.744 & FAILED & iotj\_replay\_score.log \\
+R2 & plan A.6 & no & answer changed $<$ 10\% on every dataset: UTD-MHAD 2.3\%, MMAct 5.8\%, WearGait-PD 2.1\% & HELD & iotj\_replay\_score.log \\
+X1 & plan A.6 & no & cross $\ge$ same person, different activity, every dataset: UTD-MHAD 0.907 vs 0.901, MMAct 0.943 vs 0.934, WearGait-PD 0.991 vs 0.991 & HELD & iotj\_xswap\_score.log \\
+X2 & plan A.6 & no & cross - same person, same activity $\ge$ 0.05 on $\ge$ 2 datasets: UTD-MHAD -0.000, MMAct +0.028, WearGait-PD +0.038 & FAILED & iotj\_xswap\_score.log \\
+A1 & plan A.6, REV3, mean over units & no & adaptive AUROC $\le$ random - 0.10 on every dataset: UTD-MHAD 0.901 $\to$ 0.800, MMAct 0.934 $\to$ 0.849, WearGait-PD 0.991 $\to$ 0.959 & FAILED & iotj\_adapt\_score.log \\
+A2 & plan A.6, REV3, mean over units & no & adaptive success $>$ random on every dataset: UTD-MHAD 10.1\% $\to$ 37.2\%, MMAct 8.8\% $\to$ 32.8\%, WearGait-PD 0.6\% $\to$ 3.5\% & HELD & iotj\_adapt\_score.log \\
+C1 & plan & no & val, $|$mean FA - alpha$|$ $\le$ 0.03 at every alpha, every dataset: UTD-MHAD 4.9 7.1 10.5 17.0 26.2; MMAct 4.4 7.0 11.2 16.8 25.9; WearGait-PD 1.3 2.4 5.5 11.2 22.2 & FAILED & iotj\_conformal.log \\
+C2 & plan & no & val, alpha 0.05, some person $>$ 10\% on UTD-MHAD and MMAct: UTD-MHAD worst 25.6\%, MMAct worst 46.7\%, WearGait-PD worst 61.5\% & HELD & iotj\_conformal.log \\
+E1 & amendment 1 & no & enroll, $|$mean FA - alpha$|$ $\le$ 0.02 at 0.05/0.10/0.20: UTD-MHAD 4.1 9.0 17.9; MMAct 4.4 10.3 20.1; WearGait-PD 4.5 10.3 19.9 & FAILED & iotj\_conformal.log \\
+E2 & amendment 1 & no & enroll, alpha 0.05, no person $>$ 15\%: UTD-MHAD worst 8.6\%, MMAct worst 8.5\%, WearGait-PD worst 13.2\% & HELD & iotj\_conformal.log \\
+M1 & amendment 1 & no & matched, REV3 catches more lies than TMC / ECML on every dataset: UTD-MHAD ECML 40.6 REV3 58.6 TMC 41.2 confidence 27.5; MMAct ECML\_S3 25.9 REV3 71.7 TMC\_S3 28.8 confidence 16.3; WearGait-PD ECML\_W 76.4 REV3 95.9 TMC\_W 80.3 confidence 16.2 & HELD & iotj\_conformal.log \\
+M2 & amendment 1 & no & matched, adaptive success lower against REV3 than TMC / ECML on $\ge$ 2 datasets: UTD-MHAD ECML 22.4 REV3 40.4 TMC 21.3 confidence 53.8; MMAct ECML\_S3 29.6 REV3 36.1 TMC\_S3 29.1 confidence 65.4; WearGait-PD ECML\_W 8.9 REV3 3.6 TMC\_W 5.3 confidence 35.1 & FAILED & iotj\_conformal.log \\
+N1 & amendment 2 & no & success vs REV3-on-TMC $<$ vs TMC alone, every dataset: UTD-MHAD 29.9 vs 21.3; MMAct 27.8 vs 29.1; WearGait-PD 2.3 vs 5.3 & FAILED & iotj\_adapt\_on\_tmc.log \\
+N2 & amendment 2 & no & lies caught (enroll) REV3-on-TMC $>$ TMC alone, every dataset: UTD-MHAD 46.5 vs 32.3; MMAct 65.7 vs 24.4; WearGait-PD 94.3 vs 74.3 & HELD & iotj\_adapt\_on\_tmc.log \\
+N3 & amendment 2 & no & success vs REV3-on-TMC $<$ vs REV3, $\ge$ 2 datasets: UTD-MHAD 29.9 vs 40.4; MMAct 27.8 vs 36.1; WearGait-PD 2.3 vs 3.6 & HELD & iotj\_adapt\_on\_tmc.log \\
+H1 & plan & no & val, a=0.05, honest blame $\le$ 7\%: UTD-MHAD 1.9\%, MMAct 1.3\%, WearGait-PD 0.4\% & HELD & iotj\_naming.log \\
+H2 & plan & no & named-and-right $<$ REV3 forced naming: UTD-MHAD 32.2 vs 82.2, MMAct 46.8 vs 86.0, WearGait-PD 88.1 vs 97.7 & HELD & iotj\_naming.log \\
+H3 & amendment 3 & no & enroll, blame and clean naming $\le$ alpha + 1 point: UTD-MHAD a=0.05: blame 0.0 clean 0.0; UTD-MHAD a=0.10: blame 1.5 clean 1.5; UTD-MHAD a=0.20: blame 2.2 clean 4.4; MMAct a=0.05: blame 0.0 clean 0.0; MMAct a=0.10: blame 0.8 clean 2.3; MMAct a=0.20: blame 1.5 clean 6.2; WearGait-PD a=0.05: blame 0.0 clean 0.0; WearGait-PD a=0.10: blame 0.3 clean 2.3; WearGait-PD a=0.20: blame 0.5 clean 6.5 & HELD & iotj\_naming.log \\
+H4 & amendment 3 & no & enroll a=0.10, right $\ge$ 50\% on $\ge$ 2 datasets: UTD-MHAD 34.9\%, MMAct 47.2\%, WearGait-PD 84.4\% & FAILED & iotj\_naming.log \\
+U1 & amendment 4, POST HOC & yes & enroll, blame and clean naming $\le$ alpha + 1 point: UTD-MHAD a=0.05: blame 2.1 clean 2.5; UTD-MHAD a=0.10: blame 3.8 clean 5.9; UTD-MHAD a=0.20: blame 5.2 clean 14.4; MMAct a=0.05: blame 1.6 clean 2.9; MMAct a=0.10: blame 2.7 clean 7.8; MMAct a=0.20: blame 3.9 clean 16.9; WearGait-PD a=0.05: blame 0.5 clean 3.2; WearGait-PD a=0.10: blame 0.8 clean 8.8; WearGait-PD a=0.20: blame 0.9 clean 16.8 & HELD & iotj\_naming\_unadj.log \\
+U2 & amendment 4, POST HOC & yes & enroll, named right $\ge$ Holm: UTD-MHAD a=0.05: 37.3 vs Holm 0.0; UTD-MHAD a=0.10: 49.7 vs Holm 34.9; UTD-MHAD a=0.20: 59.1 vs Holm 44.6; MMAct a=0.05: 51.4 vs Holm 0.0; MMAct a=0.10: 62.2 vs Holm 47.2; MMAct a=0.20: 65.5 vs Holm 55.6; WearGait-PD a=0.05: 89.9 vs Holm 0.0; WearGait-PD a=0.10: 86.7 vs Holm 84.4; WearGait-PD a=0.20: 78.5 vs Holm 77.4 & HELD & iotj\_naming\_unadj.log \\
+L1 & plan & no & val, eps 0.10, REV3 valid share $\ge$ 0.80 on every dataset: UTD-MHAD 67.1\%, MMAct 52.5\%, WearGait-PD 92.9\% & FAILED & iotj\_ltt.log \\
+L2 & plan & no & val, eps 0.10, WearGait-PD REV3 answers $\ge$ 50\%: 100.0\% & HELD & iotj\_ltt.log \\
+L3 & amendment 5 & no & enroll\_n50, eps 0.10, REV3 valid share $\ge$ 0.90 on every dataset: UTD-MHAD 92.3\%, MMAct 96.7\%, WearGait-PD 99.5\% & HELD & iotj\_ltt.log \\
+L3 & amendment 5 & no & enroll\_half, eps 0.10, REV3 valid share $\ge$ 0.90 on every dataset: UTD-MHAD 94.6\%, MMAct 92.5\%, WearGait-PD 99.1\% & HELD & iotj\_ltt.log \\
+L4 & amendment 5 & no & enroll\_n50, eps 0.10, REV3 answers more than TMC on $\ge$ 2 datasets: UTD-MHAD REV3 63.1 vs TMC 71.3; MMAct REV3 47.7 vs TMC\_S3 60.0; WearGait-PD REV3 86.9 vs TMC\_W 82.9 & FAILED & iotj\_ltt.log \\
+L4 & amendment 5 & no & enroll\_half, eps 0.10, REV3 answers more than TMC on $\ge$ 2 datasets: UTD-MHAD REV3 62.0 vs TMC 70.4; MMAct REV3 62.0 vs TMC\_S3 70.5; WearGait-PD REV3 91.4 vs TMC\_W 87.6 & FAILED & iotj\_ltt.log \\
+L5 & amendment 5 & no & enroll\_n50, eps 0.10, REV3 answers $<$ 50\% on every dataset: UTD-MHAD 63.1\%, MMAct 47.7\%, WearGait-PD 86.9\% & FAILED & iotj\_ltt.log \\
+S1 & amendment 6 & no & B.1 REV3 mean clean false alarm $\le$ alpha + 1 point at every reported size: all cells within & HELD & iotj\_setup.log \\
+S2 & amendment 6 & no & B.1 REV3 lie detection at alpha 0.10, n\_E 30 within 5 points of n\_E 50: UTD-MHAD 66.1 vs 67.2; MMAct 77.9 vs 79.1; WearGait-PD 96.5 vs 96.6 & HELD & iotj\_setup.log \\
+S3 & amendment 6 & no & B.2 unadjusted honest-sensor blame $\le$ alpha + 1 point at every reported size: all cells within & HELD & iotj\_setup.log \\
+S4 & amendment 6 & no & B.3 REV3 eps 0.10, every unit's mean realised risk $\le$ eps at every reported size: worst 6.8\% & HELD & iotj\_setup.log \\
+M1 & amendment 7 & no & random order, REV3 martingale, any false alarm $\le$ alpha + 1 point: UTD-MHAD a=0.05: 0.7\%; UTD-MHAD a=0.10: 2.0\%; MMAct a=0.05: 0.9\%; MMAct a=0.10: 1.7\%; WearGait-PD a=0.05: 0.9\%; WearGait-PD a=0.10: 1.9\% & HELD & iotj\_monitor.log \\
+M2 & amendment 7 & no & per-clip baseline at alpha 0.05, any false alarm $\ge$ 80\%: UTD-MHAD 80.9\%, MMAct 98.7\%, WearGait-PD 91.7\% & HELD & iotj\_monitor.log \\
+M3 & amendment 7 & no & lie streams, REV3 martingale at alpha 0.05: median delay $\le$ 15 everywhere, WearGait-PD $\ge$ 90\% within 10: UTD-MHAD median 10, MMAct median 7, WearGait-PD median 5; WearGait-PD within 10 clips 98.1\% & HELD & iotj\_monitor.log \\
+M4 & amendment 7 & no & WearGait-PD recording order, REV3 martingale at alpha 0.05, any false alarm $>$ 6\%: 29.8\% & HELD & iotj\_monitor.log \\
+K1 & amendment 8 & no & video network $>$ 80\% of the REV3 pipeline: UTD-MHAD 99.8\%, MMAct 99.8\% & HELD & iotj\_cost.log \\
+K2 & amendment 8 & no & certificate additions $\le$ 3x the main model: UTD-MHAD 3.14x, MMAct 1.49x, WearGait-PD 2.69x & FAILED & iotj\_cost.log \\
+K3 & amendment 8 & no & WearGait-PD whole pipeline $<$ 50 ms per clip: 7.1 ms & HELD & iotj\_cost.log \\
+Q1 & plan amendment 9, section 7 & no & clean accuracy of QMF and PDF within 3 points of B4 (difference, points): UTD-MHAD QMF -0.8; UTD-MHAD PDF -1.2; MMAct QMF +2.3; MMAct PDF +2.3; WearGait-PD QMF +0.2; WearGait-PD PDF +0.3 & HELD & iotj\_dynfusion\_score.log \\
+Q2 & plan amendment 9, section 7 & no & REV3 lie AUROC above QMF and PDF, lie bench and cross-person: UTD-MHAD QMF lie 0.901 vs 0.809, cross 0.907 vs 0.810; UTD-MHAD PDF lie 0.901 vs 0.818, cross 0.907 vs 0.822; MMAct QMF lie 0.930 vs 0.826, cross 0.943 vs 0.835; MMAct PDF lie 0.930 vs 0.832, cross 0.943 vs 0.840; WearGait-PD QMF lie 0.980 vs 0.951, cross 0.991 vs 0.950; WearGait-PD PDF lie 0.980 vs 0.948, cross 0.991 vs 0.948 & HELD & iotj\_dynfusion\_score.log \\
+Q3 & plan amendment 9, section 7 & no & matched 5\% false alarms, REV3 catches more s\_swap lies (REV3 vs method, \%): UTD-MHAD QMF 58.6 vs 32.0; UTD-MHAD PDF 58.6 vs 32.0; MMAct QMF 71.7 vs 27.7; MMAct PDF 71.7 vs 29.6; WearGait-PD QMF 95.9 vs 77.1; WearGait-PD PDF 95.9 vs 67.2 & HELD & iotj\_dynfusion\_score.log \\
+Q4 & plan amendment 9, section 7 & no & REV3 names the tampered sensor more often (REV3 vs method, \%): UTD-MHAD QMF 82.2 vs 75.2; UTD-MHAD PDF 82.2 vs 70.9; MMAct QMF 86.0 vs 78.8; MMAct PDF 86.0 vs 73.0; WearGait-PD QMF 97.7 vs 91.5; WearGait-PD PDF 97.7 vs 84.7 & HELD & iotj\_dynfusion\_score.log \\
+Q5 & plan amendment 9, section 7 & no & QMF and PDF keep the right answer on lie clips more often than B4 (\%): UTD-MHAD QMF 74.0 vs B4 60.8; UTD-MHAD PDF 69.9 vs B4 60.8; MMAct QMF 75.8 vs B4 54.2; MMAct PDF 71.1 vs B4 54.2; WearGait-PD QMF 90.0 vs B4 65.9; WearGait-PD PDF 84.0 vs B4 65.9 & HELD & iotj\_dynfusion\_score.log \\
+O1 & amendment 10 & no & lie AUROC, REV3 on QMF $>$ QMF alone, every dataset: UTD-MHAD 0.900 vs 0.809; MMAct 0.930 vs 0.826; WearGait-PD 0.980 vs 0.951 & HELD & iotj\_on\_dynfusion\_score.log \\
+O2 & amendment 10 & no & naming \%, REV3 on QMF $>$ QMF alone, every dataset: UTD-MHAD 82.2 vs 75.2; MMAct 86.0 vs 78.8; WearGait-PD 97.7 vs 91.5 & HELD & iotj\_on\_dynfusion\_score.log \\
+O3 & amendment 10 & no & lie-clip accuracy after use / drop \%, REV3 on QMF $>$ QMF alone, every dataset: UTD-MHAD 76.4 vs 74.2; MMAct 78.9 vs 75.9; WearGait-PD 94.0 vs 90.1 & HELD & iotj\_on\_dynfusion\_score.log \\
+O4 & amendment 10 & no & clean-clip accuracy after use / drop \%, REV3 on QMF $>$ REV3 on B4, every dataset: UTD-MHAD 93.0 vs 91.0; MMAct 90.9 vs 87.2; WearGait-PD 96.8 vs 96.4 & HELD & iotj\_on\_dynfusion\_score.log \\
+O5 & amendment 10 & no & adaptive success (matched) \%, REV3 on QMF $<$ REV3 on B4, $\ge$ 2 datasets: UTD-MHAD 32.9 vs 40.4; MMAct 24.1 vs 36.1; WearGait-PD 2.7 vs 3.6 & HELD & iotj\_on\_dynfusion\_score.log \\
+O6 & amendment 10 & no & adaptive success (matched) \%, REV3 on QMF $<$ QMF alone, every dataset: UTD-MHAD 32.9 vs 32.9; MMAct 24.1 vs 32.3; WearGait-PD 2.7 vs 10.3 & FAILED & iotj\_on\_dynfusion\_score.log \\
+S1 & amendment 11, written before any result & yes & REV3 recording order, false alarms lower at g = 2 than at g = 1: 7.3\% vs 29.8\% & HELD & iotj\_monitor\_spacing.log \\
+S2 & amendment 11, written before any result & yes & REV3 random order, length-matched, false alarms $\le$ 6\% at every g: g=2: 0.9\%, g=4: 0.9\%, g=8: 0.9\% & HELD & iotj\_monitor\_spacing.log \\
+\bottomrule
+\end{tabular}

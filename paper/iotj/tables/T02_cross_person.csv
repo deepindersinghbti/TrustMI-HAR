@@ -1,0 +1,13 @@
+Dataset,Substituted clip,REV3 AUROC,Confidence,TMC,ECML,Answer changed %,Available %
+UTD-MHAD,"Cross-person, other activity","0.907 [0.866, 0.948]",0.731,0.826,0.835,38.0,100.0
+UTD-MHAD,"Same person, other activity","0.901 [0.857, 0.946]",0.726,0.826,0.827,37.1,100.0
+UTD-MHAD,"Cross-person, same activity","0.501 [0.466, 0.536]",0.499,0.505,0.503,5.5,100.0
+UTD-MHAD,"Same person, same activity","0.501 [0.499, 0.504]",0.499,0.500,0.500,2.3,100.0
+MMAct,"Cross-person, other activity","0.943 [0.932, 0.954]",0.679,0.759,0.738,42.1,98.5
+MMAct,"Same person, other activity","0.934 [0.916, 0.952]",0.676,0.757,0.738,42.2,100.0
+MMAct,"Cross-person, same activity","0.547 [0.525, 0.568]",0.502,0.510,0.506,8.5,98.1
+MMAct,"Same person, same activity","0.518 [0.515, 0.522]",0.501,0.504,0.503,5.8,100.0
+WearGait-PD,"Cross-person, other activity","0.991 [0.989, 0.994]",0.621,0.947,0.930,32.1,100.0
+WearGait-PD,"Same person, other activity","0.991 [0.989, 0.993]",0.620,0.949,0.932,32.2,100.0
+WearGait-PD,"Cross-person, same activity","0.782 [0.769, 0.795]",0.501,0.513,0.518,2.9,100.0
+WearGait-PD,"Same person, same activity","0.744 [0.727, 0.762]",0.502,0.507,0.510,2.1,99.7

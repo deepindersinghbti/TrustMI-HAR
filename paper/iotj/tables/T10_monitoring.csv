@@ -1,0 +1,13 @@
+Dataset,System,Clean: any false alarm %,Per-clip alarm: any false alarm %,"Clean, recording order: any false alarm %",Lie: detected within 10 clips %,Lie: median delay (clips),Cross-person: within 10 %,Cross-person: median delay,Stuck sensor (level 3): within 10 %,Stuck: median delay
+UTD-MHAD,REV3,0.7,80.9,--,51.7,10,51.2,10,45.5,11
+UTD-MHAD,confidence,0.8,77.7,--,8.0,never,9.8,never,15.8,32
+UTD-MHAD,TMC,0.7,78.8,--,25.9,17,24.9,17,20.3,21
+UTD-MHAD,ECML,0.8,78.8,--,25.5,17,29.4,17,25.7,22
+MMAct,REV3,0.9,98.7,--,77.1,7,79.1,7,53.1,10
+MMAct,confidence,1.0,98.5,--,0.7,never,0.8,142,2.2,never
+MMAct,TMC,1.0,98.5,--,5.9,30,5.7,31,3.7,never
+MMAct,ECML,1.0,99.0,--,4.3,36,4.4,37,4.0,never
+WearGait-PD,REV3,0.9,91.7,29.8,98.1,5,98.6,5,52.0,10
+WearGait-PD,confidence,0.9,91.6,17.5,3.1,never,3.9,never,2.0,never
+WearGait-PD,TMC,1.0,91.8,37.3,84.8,7,86.2,7,8.0,29
+WearGait-PD,ECML,0.9,91.6,34.5,80.3,7,80.5,7,8.6,29

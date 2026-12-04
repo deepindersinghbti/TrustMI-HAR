@@ -1,0 +1,16 @@
+% T13b_qmf_pdf_differences: REV3 minus QMF and PDF, paired over units
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+\begin{tabular}{llccccc}
+\toprule
+Dataset & Comparison & Lie AUROC & Naming (points) & Lie clips after use / drop (points) & Clean clips after use / drop (points) & Accuracy at 80\% coverage (points) \\
+\midrule
+UTD-MHAD & REV3 minus QMF & +0.091 [+0.058, +0.125] 8/8 & +7.1 [+4.1, +10.0] 7/8 & +1.5 [-1.2, +4.2] 5/8 & -2.7 [-5.0, -0.4] 1/8 & -4.3 [-6.0, -2.5] 0/8 \\
+ & REV3 minus PDF & +0.082 [+0.057, +0.108] 8/8 & +11.4 [+7.8, +14.9] 8/8 & +5.7 [+2.3, +9.0] 8/8 & -2.4 [-5.8, +1.0] 2/8 & -2.1 [-4.8, +0.6] 1/8 \\
+\midrule
+MMAct & REV3 minus QMF & +0.103 [+0.093, +0.114] 20/20 & +7.2 [+6.1, +8.3] 20/20 & -0.3 [-2.1, +1.4] 10/20 & -4.2 [-5.4, -2.9] 0/20 & -5.9 [-6.9, -4.9] 0/20 \\
+ & REV3 minus PDF & +0.097 [+0.088, +0.107] 20/20 & +13.0 [+11.7, +14.3] 20/20 & +4.5 [+2.5, +6.5] 17/20 & -4.1 [-5.8, -2.4] 0/20 & -5.9 [-7.0, -4.8] 0/20 \\
+\midrule
+WearGait-PD & REV3 minus QMF & +0.029 [+0.019, +0.038] 10/10 & +6.2 [+4.8, +7.5] 10/10 & +3.4 [+2.5, +4.3] 10/10 & -0.4 [-0.7, -0.1] 2/10 & -0.1 [-0.6, +0.4] 6/10 \\
+ & REV3 minus PDF & +0.031 [+0.022, +0.041] 10/10 & +12.9 [+11.4, +14.4] 10/10 & +9.3 [+8.2, +10.4] 10/10 & -0.5 [-0.8, -0.2] 2/10 & -1.8 [-2.4, -1.2] 0/10 \\
+\bottomrule
+\end{tabular}

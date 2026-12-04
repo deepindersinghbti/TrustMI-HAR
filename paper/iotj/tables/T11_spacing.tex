@@ -1,0 +1,37 @@
+% T11_spacing: WearGait-PD monitoring with clips spaced g seconds apart (amendment 11, post hoc)
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: Post hoc: chosen after the recording-order result of T10. Random order, same length = the same streams shuffled, as a control. Streams shorter than 30 clips are left out. Clean streams = number of streams summed over folds (stored, not printed by the scorer). Guideline from the pre-set decision rule: space monitored clips at least 4 s apart.
+\begin{tabular}{llllcccc}
+\toprule
+System & Spacing g & Stream & Clean streams & False alarms alpha 0.05 \% & False alarms alpha 0.10 \% & Lie detected within 10 clips \% & Early false alarm on lie streams \% \\
+\midrule
+REV3 & 1 s & recording order & 104400 & 29.8 & 35.8 & 91.1 & 8.1 \\
+REV3 & 2 s & recording order & 104400 & 7.3 & 10.9 & 96.2 & 2.8 \\
+REV3 & 2 s & random order, same length & 104400 & 0.9 & 1.8 & 97.9 & 0.8 \\
+REV3 & 4 s & recording order & 103098 & 1.4 & 2.7 & 97.7 & 1.1 \\
+REV3 & 4 s & random order, same length & 103098 & 0.9 & 1.7 & 97.7 & 0.7 \\
+REV3 & 8 s & recording order & 62910 & 1.5 & 2.7 & 97.4 & 1.4 \\
+REV3 & 8 s & random order, same length & 62910 & 0.9 & 1.7 & 98.0 & 0.6 \\
+confidence & 1 s & recording order & 104400 & 17.5 & 22.3 & 7.6 & 6.7 \\
+confidence & 2 s & recording order & 104400 & 4.6 & 7.6 & 6.4 & 2.8 \\
+confidence & 2 s & random order, same length & 104400 & 0.9 & 1.8 & 3.2 & 0.8 \\
+confidence & 4 s & recording order & 103098 & 2.3 & 4.3 & 6.8 & 2.1 \\
+confidence & 4 s & random order, same length & 103098 & 0.8 & 1.7 & 4.1 & 0.7 \\
+confidence & 8 s & recording order & 62910 & 4.6 & 7.6 & 7.8 & 4.5 \\
+confidence & 8 s & random order, same length & 62910 & 0.8 & 1.7 & 5.0 & 0.6 \\
+TMC & 1 s & recording order & 104400 & 37.3 & 43.7 & 82.0 & 5.8 \\
+TMC & 2 s & recording order & 104400 & 10.3 & 14.5 & 83.0 & 2.2 \\
+TMC & 2 s & random order, same length & 104400 & 0.9 & 1.8 & 83.8 & 0.8 \\
+TMC & 4 s & recording order & 103098 & 1.6 & 3.2 & 81.6 & 1.1 \\
+TMC & 4 s & random order, same length & 103098 & 0.9 & 1.7 & 82.9 & 0.7 \\
+TMC & 8 s & recording order & 62910 & 1.5 & 2.9 & 82.5 & 1.4 \\
+TMC & 8 s & random order, same length & 62910 & 0.8 & 1.6 & 83.5 & 0.6 \\
+ECML & 1 s & recording order & 104400 & 34.5 & 40.3 & 79.8 & 3.6 \\
+ECML & 2 s & recording order & 104400 & 8.4 & 12.0 & 78.7 & 1.2 \\
+ECML & 2 s & random order, same length & 104400 & 0.9 & 1.9 & 79.1 & 0.8 \\
+ECML & 4 s & recording order & 103098 & 1.2 & 2.2 & 76.6 & 0.6 \\
+ECML & 4 s & random order, same length & 103098 & 0.9 & 1.8 & 78.2 & 0.7 \\
+ECML & 8 s & recording order & 62910 & 1.6 & 2.8 & 79.1 & 1.5 \\
+ECML & 8 s & random order, same length & 62910 & 0.8 & 1.7 & 79.9 & 0.6 \\
+\bottomrule
+\end{tabular}

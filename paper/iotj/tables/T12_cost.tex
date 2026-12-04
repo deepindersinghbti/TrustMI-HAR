@@ -1,0 +1,37 @@
+% T12_cost: Cost per clip on the CPU, one thread (Part C; QMF and PDF from amendment 9)
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: Median of 1000 timed calls, one CPU thread (all-thread timings were not stable and are not reported). Video network: R(2+1)D-18 features, one view per clip on UTD-MHAD, 3.92 views per clip on MMAct (time per clip; parameters and GMACs per view). WearGait-PD has no video. Parameters and GMACs are stored by the cost scripts but not printed in their logs; the additions' sizes are the sums of their parts, made here.
+\begin{tabular}{llccc}
+\toprule
+Dataset & Component & Median ms per clip & Parameters (millions) & GMACs per clip \\
+\midrule
+UTD-MHAD & Main fused model (B4) & 0.96 & 0.68 & 0.0078 \\
+ & Certificate additions (witnesses, MI, arithmetic) & 3.02 & 3.04 & 0.0157 \\
+ & REV3 certificate (main model + additions) & 3.98 & -- & -- \\
+ & REV3 certificate + backup models & 4.85 & -- & -- \\
+ & TMC alone & 1.39 & 1.49 & 0.0078 \\
+ & QMF alone & 1.36 & 1.49 & 0.0078 \\
+ & PDF alone & 1.47 & 1.68 & 0.0080 \\
+ & Video network, per clip & 2027.34 & 31.51 & 109.5182 \\
+ & REV3 certificate + video network & 2031.32 & -- & -- \\
+\midrule
+MMAct & Main fused model (B4) & 8.81 & 0.87 & 0.0988 \\
+ & Certificate additions (witnesses, MI, arithmetic) & 13.16 & 3.41 & 0.1977 \\
+ & Certificate additions, MI cache miss & 412.23 & -- & -- \\
+ & REV3 certificate (main model + additions) & 21.97 & -- & -- \\
+ & REV3 certificate + backup models & 30.64 & -- & -- \\
+ & TMC alone & 6.33 & 1.67 & 0.0988 \\
+ & QMF alone & 6.36 & 1.67 & 0.0988 \\
+ & PDF alone & 6.49 & 1.87 & 0.0990 \\
+ & Video network, per clip & 10719.59 & 31.51 & 145.0687 \\
+ & REV3 certificate + video network & 10741.56 & -- & -- \\
+\midrule
+WearGait-PD & Main fused model (B4) & 1.64 & 0.95 & 0.0234 \\
+ & Certificate additions (witnesses, MI, arithmetic) & 4.41 & 3.57 & 0.0469 \\
+ & REV3 certificate (main model + additions) & 6.04 & -- & -- \\
+ & REV3 certificate + backup models & 7.11 & -- & -- \\
+ & TMC alone & 2.03 & 1.75 & 0.0234 \\
+ & QMF alone & 2.05 & 1.75 & 0.0234 \\
+ & PDF alone & 2.14 & 1.95 & 0.0236 \\
+\bottomrule
+\end{tabular}

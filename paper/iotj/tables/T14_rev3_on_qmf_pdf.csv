@@ -1,0 +1,19 @@
+Dataset,System,Clean accuracy %,Lie AUROC,Names the tampered sensor %,Lie clips: judged model alone %,Lie clips: after use / drop %,Clean clips: after use / drop %,Accuracy at 80% coverage %
+UTD-MHAD,REV3 on B4,94.7,0.901,82.2,60.8,75.7,91.0,88.5
+UTD-MHAD,REV3 on TMC,94.6,0.901,82.2,74.8,76.8,94.0,90.5
+UTD-MHAD,QMF alone,93.8,0.809,75.2,74.0,74.2,93.7,92.8
+UTD-MHAD,REV3 on QMF,93.8,0.900,82.2,74.0,76.4,93.0,90.3
+UTD-MHAD,PDF alone,93.5,0.818,70.9,69.9,70.0,93.4,90.6
+UTD-MHAD,REV3 on PDF,93.5,0.899,82.2,69.9,73.5,92.2,88.8
+MMAct,REV3 on B4,89.1,0.930,86.0,54.2,75.5,87.2,85.5
+MMAct,REV3 on TMC,88.9,0.929,86.0,64.0,74.9,87.7,85.9
+MMAct,QMF alone,91.4,0.826,78.8,75.8,75.9,91.4,91.4
+MMAct,REV3 on QMF,91.4,0.930,86.0,75.8,78.9,90.9,89.3
+MMAct,PDF alone,91.3,0.832,73.0,71.1,71.0,91.3,91.3
+MMAct,REV3 on PDF,91.3,0.931,86.0,71.1,77.2,90.5,88.9
+WearGait-PD,REV3 on B4,96.6,0.980,97.7,65.9,93.5,96.4,95.8
+WearGait-PD,REV3 on TMC,96.6,0.980,97.7,83.2,93.9,96.6,96.2
+WearGait-PD,QMF alone,96.8,0.951,91.5,90.0,90.1,96.8,95.9
+WearGait-PD,REV3 on QMF,96.8,0.980,97.7,90.0,94.0,96.8,96.3
+WearGait-PD,PDF alone,96.9,0.948,84.7,84.0,84.3,96.9,97.6
+WearGait-PD,REV3 on PDF,96.9,0.981,97.7,84.0,93.9,96.8,96.4

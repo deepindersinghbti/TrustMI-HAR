@@ -1,0 +1,23 @@
+% T10_monitoring: Continuous monitoring with a conformal test martingale, alpha = 0.05 (amendment 7)
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: Streams of a person's clips in random order unless stated; the attack starts at a random point. Per-clip alarm = the B.1 alarm at alpha 0.05 applied to every clip of the stream. Median delay counts undetected streams as never detected ('never' when half or more are not detected).
+\begin{tabular}{llccccccccc}
+\toprule
+Dataset & System & Clean: any false alarm \% & Per-clip alarm: any false alarm \% & Clean, recording order: any false alarm \% & Lie: detected within 10 clips \% & Lie: median delay (clips) & Cross-person: within 10 \% & Cross-person: median delay & Stuck sensor (level 3): within 10 \% & Stuck: median delay \\
+\midrule
+UTD-MHAD & REV3 & 0.7 & 80.9 & -- & 51.7 & 10 & 51.2 & 10 & 45.5 & 11 \\
+ & confidence & 0.8 & 77.7 & -- & 8.0 & never & 9.8 & never & 15.8 & 32 \\
+ & TMC & 0.7 & 78.8 & -- & 25.9 & 17 & 24.9 & 17 & 20.3 & 21 \\
+ & ECML & 0.8 & 78.8 & -- & 25.5 & 17 & 29.4 & 17 & 25.7 & 22 \\
+\midrule
+MMAct & REV3 & 0.9 & 98.7 & -- & 77.1 & 7 & 79.1 & 7 & 53.1 & 10 \\
+ & confidence & 1.0 & 98.5 & -- & 0.7 & never & 0.8 & 142 & 2.2 & never \\
+ & TMC & 1.0 & 98.5 & -- & 5.9 & 30 & 5.7 & 31 & 3.7 & never \\
+ & ECML & 1.0 & 99.0 & -- & 4.3 & 36 & 4.4 & 37 & 4.0 & never \\
+\midrule
+WearGait-PD & REV3 & 0.9 & 91.7 & 29.8 & 98.1 & 5 & 98.6 & 5 & 52.0 & 10 \\
+ & confidence & 0.9 & 91.6 & 17.5 & 3.1 & never & 3.9 & never & 2.0 & never \\
+ & TMC & 1.0 & 91.8 & 37.3 & 84.8 & 7 & 86.2 & 7 & 8.0 & 29 \\
+ & ECML & 0.9 & 91.6 & 34.5 & 80.3 & 7 & 80.5 & 7 & 8.6 & 29 \\
+\bottomrule
+\end{tabular}

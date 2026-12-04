@@ -1,0 +1,54 @@
+% T05_detection: Share of clips that raise the alarm at alpha = 0.05: validation / enrolment / matched 5% false alarms
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: Cells: validation-calibrated / enrolment-calibrated / threshold set so that every system has 5% false alarms on clean clips (matched; a like-for-like comparison, not deployable). Rows whose name is a code (io_*, nw_*, r_*, rd_*) are the journal's missing-sensor benches, kept under the scorer's names.
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Clips & REV3 & confidence & TMC & ECML \\
+\midrule
+UTD-MHAD & Lie: same person, other activity & 63 / 50 / 59 & 25 / 21 / 28 & 35 / 32 / 41 & 34 / 30 / 41 \\
+ & Replay: same person, same activity & 11 / 4 / 6 & 5 / 4 / 5 & 5 / 4 / 6 & 5 / 3 / 6 \\
+ & Harmless change (should not alarm) & 11 / 4 / 6 & 6 / 4 / 6 & 4 / 4 / 5 & 5 / 3 / 6 \\
+ & Cross-person, other activity & 63 / 51 / 59 & 25 / 22 / 28 & 33 / 31 / 40 & 35 / 33 / 43 \\
+ & Cross-person, same activity & 10 / 6 / 8 & 5 / 5 / 6 & 5 / 4 / 6 & 6 / 5 / 7 \\
+ & Adaptive bench: random candidate & 63 / 50 / 59 & 25 / 21 / 28 & 35 / 32 / 41 & 34 / 30 / 41 \\
+ & Adaptive bench: attacker's best & 33 / 23 / 28 & 10 / 9 / 12 & 20 / 19 / 26 & 17 / 15 / 21 \\
+ & Fault: drift & 11 / 4 / 6 & 6 / 5 / 6 & 5 / 4 / 6 & 5 / 4 / 6 \\
+ & Fault: gap & 17 / 10 / 13 & 10 / 8 / 11 & 8 / 7 / 10 & 9 / 7 / 11 \\
+ & Fault: saturation & 21 / 12 / 16 & 7 / 5 / 7 & 8 / 7 / 10 & 8 / 7 / 10 \\
+ & Fault: stuck & 29 / 19 / 23 & 15 / 12 / 16 & 14 / 13 / 18 & 14 / 12 / 17 \\
+\midrule
+MMAct & Lie: same person, other activity & 74 / 66 / 72 & 17 / 12 / 16 & 28 / 24 / 29 & 26 / 21 / 26 \\
+ & Replay: same person, same activity & 13 / 6 / 7 & 6 / 4 / 5 & 6 / 4 / 5 & 5 / 4 / 5 \\
+ & Harmless change (should not alarm) & 12 / 5 / 5 & 6 / 3 / 5 & 6 / 4 / 5 & 5 / 4 / 5 \\
+ & Cross-person, other activity & 74 / 66 / 72 & 17 / 12 / 17 & 28 / 24 / 29 & 25 / 21 / 26 \\
+ & Cross-person, same activity & 12 / 8 / 10 & 6 / 4 / 5 & 6 / 5 / 6 & 6 / 5 / 6 \\
+ & Adaptive bench: random candidate & 74 / 66 / 72 & 17 / 12 / 16 & 28 / 24 / 29 & 26 / 21 / 26 \\
+ & Adaptive bench: attacker's best & 46 / 37 / 42 & 6 / 4 / 6 & 29 / 25 / 29 & 19 / 16 / 19 \\
+ & Fault: drift & 13 / 6 / 7 & 6 / 4 / 5 & 6 / 5 / 5 & 6 / 5 / 5 \\
+ & Fault: gap & 16 / 9 / 11 & 8 / 5 / 7 & 7 / 6 / 7 & 7 / 6 / 7 \\
+ & Fault: saturation & 17 / 10 / 12 & 12 / 9 / 12 & 10 / 8 / 9 & 10 / 9 / 10 \\
+ & Fault: time shift & 12 / 5 / 6 & 6 / 4 / 5 & 6 / 5 / 5 & 6 / 5 / 5 \\
+ & Fault: stuck & 31 / 23 / 26 & 11 / 8 / 11 & 11 / 9 / 10 & 10 / 8 / 10 \\
+ & nw\_fill & 73 / 59 / 73 & 33 / 23 / 34 & 26 / 15 / 26 & 16 / 11 / 14 \\
+ & nw\_zero & 72 / 52 / 69 & 25 / 21 / 25 & 5 / 2 / 5 & 9 / 7 / 9 \\
+ & r\_fill & 74 / 59 / 71 & 33 / 25 / 33 & 28 / 15 / 27 & 16 / 11 / 16 \\
+ & r\_zero & 74 / 57 / 71 & 24 / 18 / 24 & 6 / 3 / 5 & 6 / 4 / 6 \\
+\midrule
+WearGait-PD & Lie: same person, other activity & 96 / 94 / 96 & 17 / 15 / 16 & 80 / 74 / 80 & 78 / 70 / 76 \\
+ & Replay: same person, same activity & 12 / 14 / 12 & 6 / 4 / 5 & 6 / 5 / 6 & 7 / 5 / 6 \\
+ & Harmless change (should not alarm) & 6 / 5 / 5 & 6 / 4 / 5 & 5 / 4 / 5 & 6 / 4 / 5 \\
+ & Cross-person, other activity & 96 / 95 / 96 & 17 / 16 / 16 & 80 / 75 / 80 & 78 / 70 / 76 \\
+ & Cross-person, same activity & 15 / 19 / 15 & 5 / 5 / 5 & 7 / 6 / 7 & 7 / 6 / 7 \\
+ & Adaptive bench: random candidate & 96 / 94 / 96 & 17 / 15 / 16 & 80 / 74 / 80 & 78 / 70 / 76 \\
+ & Adaptive bench: attacker's best & 80 / 77 / 80 & 8 / 7 / 7 & 43 / 39 / 43 & 52 / 46 / 50 \\
+ & Fault: drift & 9 / 8 / 8 & 6 / 5 / 6 & 7 / 6 / 6 & 7 / 6 / 6 \\
+ & Fault: gap & 8 / 8 / 8 & 6 / 5 / 6 & 6 / 5 / 6 & 7 / 5 / 6 \\
+ & Fault: saturation & 5 / 4 / 5 & 6 / 4 / 5 & 5 / 4 / 5 & 6 / 4 / 5 \\
+ & Fault: time shift & 8 / 8 / 8 & 6 / 5 / 6 & 6 / 5 / 6 & 7 / 5 / 6 \\
+ & Fault: stuck & 23 / 23 / 23 & 9 / 7 / 8 & 14 / 12 / 14 & 15 / 13 / 14 \\
+ & io\_fill & 35 / 35 / 34 & 13 / 11 / 13 & 26 / 24 / 26 & 27 / 24 / 26 \\
+ & io\_part & 11 / 12 / 11 & 8 / 6 / 7 & 8 / 7 / 8 & 9 / 8 / 8 \\
+ & r\_fill & 65 / 66 / 65 & 13 / 12 / 13 & 57 / 53 / 57 & 56 / 50 / 54 \\
+ & rd\_fill & 11 / 12 / 10 & 8 / 7 / 8 & 11 / 12 / 10 & 10 / 9 / 10 \\
+\bottomrule
+\end{tabular}

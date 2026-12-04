@@ -1,0 +1,7 @@
+Dataset,Adaptive bench,REV3,confidence,TMC,ECML
+UTD-MHAD,random candidate,12.5,20.7,11.7,14.0
+UTD-MHAD,attacker's best,40.4,53.8,21.3,22.4
+MMAct,random candidate,9.7,31.0,19.2,21.8
+MMAct,attacker's best,36.1,65.4,29.1,29.6
+WearGait-PD,random candidate,0.6,24.5,3.7,6.3
+WearGait-PD,attacker's best,3.6,35.1,5.3,8.9

@@ -1,0 +1,17 @@
+% T01_replay: Same-person replay: a sensor's own earlier clip replayed (plan A.2)
+% built by scripts/make_iotj_tables.py from the frozen IoTJ results; do not edit by hand
+% note: AUROC against clean clips. Main model wrong on clean clips: UTD-MHAD 5.3%, MMAct 10.9%, WearGait-PD 3.4%.
+\begin{tabular}{llcccc}
+\toprule
+Dataset & Replayed clip & REV3 AUROC & Confidence AUROC & Answer changed \% & Answer wrong \% \\
+\midrule
+UTD-MHAD & Other activity (the stored lie) & 0.901 [0.857, 0.946] & 0.726 [0.705, 0.748] & 37.1 [34.4, 39.8] & 39.2 [35.7, 42.7] \\
+ & Same activity & 0.501 [0.499, 0.504] & 0.499 [0.498, 0.501] & 2.3 [1.5, 3.1] & 5.1 [2.5, 7.6] \\
+\midrule
+MMAct & Other activity (the stored lie) & 0.934 [0.916, 0.952] & 0.676 [0.663, 0.688] & 42.2 [41.5, 42.9] & 45.8 [44.4, 47.2] \\
+ & Same activity & 0.518 [0.515, 0.522] & 0.501 [0.500, 0.502] & 5.8 [4.9, 6.7] & 10.9 [8.8, 13.1] \\
+\midrule
+WearGait-PD & Other activity (the stored lie) & 0.991 [0.989, 0.993] & 0.620 [0.606, 0.634] & 32.2 [31.7, 32.7] & 34.1 [32.9, 35.2] \\
+ & Same activity & 0.744 [0.726, 0.762] & 0.502 [0.501, 0.504] & 2.1 [1.4, 2.7] & 3.1 [1.7, 4.6] \\
+\bottomrule
+\end{tabular}
