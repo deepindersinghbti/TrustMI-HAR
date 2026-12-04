@@ -313,3 +313,14 @@ Plan: `docs/plan_iotj_amend9_2026-12-03.md` (written and committed before any co
 - As Part C (`scripts/iotj_cost.py`, amendment 8): fold-0 seed-0 checkpoints, CPU, float32, batch 1, one thread and
   all threads, 50 warm-up + 1,000 timed calls in a fresh process per model, peak-memory growth. TMC re-timed in the
   same run as an anchor against the stored Part C timing.
+
+### H.5 The certificate on top of QMF and PDF (amendment 10; `scripts/cert_experts_dyn.py`, `scripts/iotj_on_dynfusion_score.py`)
+- Plan: `docs/plan_iotj_amend10_2026-12-04.md` (committed before any code or result).
+- The witnesses judge QMF's / PDF's answers: `cert_experts.py --main` run through a wrapper that only lets it load a
+  QMF / PDF checkpoint; lie bench (validation and test parts) and adaptive bench; clean outputs reproduce the stored runs.
+- MI signals do not depend on the judged model and are reused. REV3's four signals, fitted on each fold's validation
+  person and applied to its test person; naming as REV3; drop = the judged model's own fusion without the named
+  sensor; use / drop / abstain revisions 1 and 2 (`cert_evidential_score.per_subject`).
+- Adaptive attacker against REV3 on QMF itself (white box, as amendment 2); alarm calibrations val, enroll, matched 5%.
+- Comparisons read from stored files only; the code path is checked by reproducing the stored REV3-on-TMC numbers.
+- Cost per clip: judged model + the certificate's additions, from stored one-thread timings.
