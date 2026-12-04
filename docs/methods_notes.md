@@ -244,3 +244,72 @@ separate bench with its own files; the existing benches are untouched (`scripts/
   Measures as in section A.
 - Share of readings actually clipped, per dataset, sensor, level and fold (test part):
   `scripts/faults2_clip_share.py` -> `results/certificate/faults2_clip_share.csv`.
+
+---
+
+## H. Dynamic-fusion baselines QMF and PDF (IoTJ amendment 9) — 3-4 Dec 2026
+Plan: `docs/plan_iotj_amend9_2026-12-03.md` (written and committed before any code or result). Code:
+`src/trustmi/models/dynfusion.py`, `scripts/train.py` (model names only), `scripts/cert_dynfusion.py`,
+`scripts/iotj_dynfusion_score.py`, `scripts/iotj_cost_dynfusion.py`; queues `scripts/run_iotj_queue_d.sh`
+(training) and `scripts/run_iotj_queue_e.sh` (scoring).
+
+### H.1 Methods re-implemented
+- **QMF** (Zhang et al., ICML 2023; official code github.com/QingyangZhang/QMF at commit fe6c4c6, MIT licence;
+  reference = its RGB-D scene-recognition variant). Per sensor m, confidence c_m = 0.1 x logsumexp of its logits
+  (minus 0.1 x energy); fused logits = sum_m c_m f_m (c_m not detached). Loss = sum_m CE(f_m) + CE(fused)
+  + 0.1 x sum_m rank loss; the rank loss is a margin ranking between each clip and the next clip in the batch, with
+  target and margin from each training clip's cumulative per-sensor loss normalised to 0..1, updated after the rank
+  loss.
+- **PDF** (Cao et al., ICML 2024; official code github.com/Yinan-Xia/PDF at commit 8648674, Apache-2.0 licence). Per
+  sensor, a confidence predictor (three linear layers and a sigmoid, on the sensor network's pooled feature,
+  detached in training) predicts the probability of the true class p_m (Mono-Confidence). Holo-Confidence
+  H_m = sum_{j != m} log p_j / sum_i log p_i (paper Eq. 5); Co-Belief = p_m + H_m. Training: fusion weights
+  softmax(Co-Belief), detached, no calibration. Test: Co-Belief x k_m with
+  k_m = min(1, DU_m (M-1) / sum_{i != m} DU_i), DU = mean |softmax - 1/C| (paper Appendix A.5, Eqs. 26-27).
+  Loss = sum_m CE(f_m) + CE(fused) + sum_m L1(predicted p_m, actual p_m) (the official code's L1; the paper's text
+  says squared error). The epoch is chosen with the uncalibrated weights and the stored answers use the calibrated
+  test-time weights, as in the official train_pdf.py / test_pdf.py.
+- **Three sensors.** Both official codes handle two modalities; the papers' general formulas are used for three.
+- **Sensor networks.** As for TMC / ECML: each sensor gets the same single-sensor network as the witnesses
+  (FusionTransformer with one modality, d 128, 2 layers). PDF's feature = the input of that network's last layer.
+- **Deviations.** D1: QMF's 0..1 normalisation divides by zero on the first batch (official code: NaN loss with a
+  zero gradient); here the normalised value is 0 there (same gradient, finite logged loss). D2: training in bf16
+  autocast like every model; History, ranks, PDF's confidence predictor and weights in float32; PDF's log of
+  max(p, 1e-12).
+- **Equivalence with the official code** (`scripts/check_dynfusion_equivalence.py`): the official functions and
+  classes are taken from their source files and run unchanged on random inputs; QMF fusion, confidences, rank loss,
+  gradient and History, and PDF train / test fusion and weights equal ours to 1e-15; with three sensors, Holo-
+  Confidence and k_m equal a direct evaluation of the paper's equations.
+
+### H.2 Training (`scripts/run_iotj_queue_d.sh`)
+- Our protocol for every model (AdamW, lr 3e-4, weight decay 0.05, cosine schedule, 60 epochs, patience 15, epoch
+  chosen on validation macro-F1); same person-wise folds and seeds 0-2 as every other model: UTD-MHAD 8 folds,
+  MMAct 20, WearGait-PD 10 (276 runs).
+- Fairness check, as for TMC / ECML: the papers' learning rate and weight decay (QMF lr 1e-4, wd 1e-5; PDF lr 1e-4,
+  wd 0.01), our epoch budget and early stopping, on UTD-MHAD (8 folds x 3 seeds). Choice rule fixed in advance: per
+  method, the setting whose combined lie score separates lies from benign clips better on the validation people.
+- Checks: the existing models are unchanged by the new code (B4 and TMC retrained with the code before and after the
+  change: bit-identical predictions; `scripts/check_unchanged_amend9.sh`); every new model overfits 8 clips; every
+  fused model beats the weakest single-sensor witness on fold 0.
+
+### H.3 Scoring (`scripts/cert_dynfusion.py`, `scripts/iotj_dynfusion_score.py`)
+- Same clips, conditions, folds, parts and seeds as TMC / ECML (benches built by `cert_conditions.conditions_for`):
+  lie bench, cross-person swaps, adaptive attacker's candidates, faults, faults2. Clean outputs reproduce each run's
+  stored predictions before use.
+- Per-clip signals, all label-free: fused answer and confidence; each sensor's fusion weight (QMF c_m / sum c; PDF
+  the final softmax weight), own answer, confidence and probability for the fused answer; conflict = mean pairwise
+  0.5 x L1 distance between the sensors' softmax outputs; weight spread = largest minus smallest weight; the answer
+  of the method's own fusion with each sensor left out.
+- Rules exactly as TMC / ECML (`cert_evidential_score.per_subject`): combined lie score (logistic on 1 - confidence,
+  conflict, weight spread) fitted on each fold's validation person and applied to its test person; naming = best of
+  lowest weight / lowest own confidence / least support, chosen on validation; use / drop / abstain revisions 1 and
+  2 with drop = the method's own fusion without the named sensor. Benches: frozen revision-1 score; cross-person
+  AUROC paired with the same clips' clean versions; adaptive attacker against each method's own score; conformal
+  alarm calibrated on the validation person (alpha 0.05) and at matched 5% false alarms.
+- REV3, TMC and ECML numbers are read from the stored scorer outputs, never recomputed; the pipeline is checked by
+  recomputing TMC with the same functions (equal to the stored numbers).
+
+### H.4 Deployment cost (`scripts/iotj_cost_dynfusion.py`)
+- As Part C (`scripts/iotj_cost.py`, amendment 8): fold-0 seed-0 checkpoints, CPU, float32, batch 1, one thread and
+  all threads, 50 warm-up + 1,000 timed calls in a fresh process per model, peak-memory growth. TMC re-timed in the
+  same run as an anchor against the stored Part C timing.
