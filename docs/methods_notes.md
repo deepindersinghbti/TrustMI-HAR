@@ -324,3 +324,17 @@ Plan: `docs/plan_iotj_amend9_2026-12-03.md` (written and committed before any co
 - Adaptive attacker against REV3 on QMF itself (white box, as amendment 2); alarm calibrations val, enroll, matched 5%.
 - Comparisons read from stored files only; the code path is checked by reproducing the stored REV3-on-TMC numbers.
 - Cost per clip: judged model + the certificate's additions, from stored one-thread timings.
+
+### H.6 Monitoring with spaced-apart clips (amendment 11, post hoc; `scripts/iotj_monitor_spacing.py`)
+- Plan: `docs/plan_iotj_amend11_2026-12-04.md` (committed before any code or result; chosen after item 7's M4).
+- WearGait-PD only (real recording order). Item 7's monitor imported unchanged: frozen scores, the item-6 setup
+  shuffles (n_E = 50, R = 100), online smoothed conformal p-values, composite jumper martingale (J = 0.01), per-clip
+  baseline, alpha 0.05 and 0.10.
+- Stream: non-setup clips in recording order (file, start, clip), thinned so that within each recording file kept
+  clips start at least g s apart (g x 50 samples at 50 Hz; g = 1, 2, 4, 8); the first clip of each file is kept.
+  Control: the item-7 shuffled stream truncated to the same length. Scenarios clean and lie (s_swap, persistent from
+  tau ~ U{10..T-20}); streams under 30 clips left out (counted).
+- Streams of different lengths are padded to a common length and every alarm at or after a stream's own end is
+  discarded; exact, because p-values and capital at time t use only earlier clips.
+- Decision rule fixed in advance: the smallest g in {2, 4, 8} s with REV3's recording-order clean false alarms at
+  most alpha + 1 point (6%) is the deployment guideline.
