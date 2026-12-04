@@ -338,3 +338,35 @@ Plan: `docs/plan_iotj_amend9_2026-12-03.md` (written and committed before any co
   discarded; exact, because p-values and capital at time t use only earlier clips.
 - Decision rule fixed in advance: the smallest g in {2, 4, 8} s with REV3's recording-order clean false alarms at
   most alpha + 1 point (6%) is the deployment guideline.
+
+## I. IoTJ freeze and theory — 4 Dec 2026
+
+### I.1 Freeze (`docs/plan_iotj_freeze_2026-12-04.md`; outcome in `docs/progress_2026-12-04_freeze.md`)
+- Journal-v3 files checked unchanged (F1), every IoTJ table and figure built by `scripts/make_iotj_tables.py` (F2),
+  manifest `results/FROZEN_MANIFEST_IOTJ.sha256` of 3,040 files (F3), tag `iotj-results-frozen` (F4), all IoTJ
+  outputs re-made byte-identical from a fresh clone (F5).
+
+### I.2 Propositions (plan part B.4; LaTeX in `paper/iotj_draft/propositions.tex`)
+- Assumptions: (A1) at most one sensor substituted; (A2) same-person donors are independent recordings of that
+  person; (A3) a person's enrolment clips and later clean clips are exchangeable; (A4) which clip and which sensor are
+  attacked does not depend on the untouched sensors' data.
+- P1: with two sensors, the cases "A substituted by an a-donor while the truth is b" and "B substituted by a b-donor
+  while the truth is a" give the same input distribution, so P(name A | case 1) + P(name B | case 2) <= 1.
+  Evidence: two-sensor MMAct naming 55.3% [54.5, 56.1] (results/certificate/v2_naming_per_subject.csv, rule chosen on
+  validation, 20 persons; six rules 47.9 to 55.5%) against 86.0% with video as a third sensor. The MMAct donor is
+  resampled to the recipient clip's length, a small departure from (A2).
+- P2: a substitution with the clean distribution is detected exactly at the false-alarm rate (AUROC 1/2) by any
+  content-only check, and if it is consistent with the true activity it leaves every classifier's error rate
+  unchanged. Evidence: same-activity replay (T01).
+- Lemma (resolution): a conformal p-value with n calibration clips is at least 1/(n+1), so Holm's first step on three
+  pairs needs n >= 3/alpha - 1 (59 at 0.05, 29 at 0.10). Explains Holm naming nothing at alpha 0.05 with enrolment
+  (n_E <= 50), nothing at 0.10 with n_E 10 or 20, and the alarm never firing at alpha 0.01.
+- P3: P(an honest sensor is named) <= alpha for both pair rules (proof needs only the honest pair containing it).
+- CORRECTION (found while writing the proof): amendment 4 and an earlier chat explanation said that on a clean clip
+  the unadjusted rule names a sensor with probability at most alpha. That is true for Holm (family-wise error
+  control) but not in general for the unadjusted rule: naming needs two rejected pairs, which gives the bound 3/2
+  alpha (Markov on the number of rejections), and 3/2 alpha can be reached by dependent p-values. The paper states
+  3/2 alpha. No result changes: prediction U1 was graded on measured rates (all at or below alpha + 0.01) and held;
+  measured clean-clip rates were 2.5, 2.9 and 3.2% at alpha 0.05.
+- If the attacker picks which sensor to substitute after seeing all streams, (A4) fails; the union bound then gives
+  P(an honest sensor is named) <= 3 alpha. Stated in the paper as a limit.
